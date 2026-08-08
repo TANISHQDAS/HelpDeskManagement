@@ -1,0 +1,19 @@
+## Visual Studio & .NET Build Artifacts
+bin/
+obj/
+.vs/
+.VS/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+## App Settings Local Overrides & Environment Files
+appsettings.Development.json
+*.local.json
+
+## OS & Tooling
+.DS_Store
+Thumbs.db
+desktop.ini

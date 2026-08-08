@@ -1,0 +1,19 @@
+using HelpDesk.Mvc.Models;
+
+namespace HelpDesk.Mvc.Services
+{
+    public interface ITicketService
+    {
+        Task<List<Ticket>> GetAllTicketsAsync();
+
+        Task<Ticket?> GetTicketByIdAsync(int id);
+
+        Task<Ticket?> CreateTicketAsync(Ticket ticket);
+
+        Task<bool> UpdateTicketAsync(Ticket ticket);
+
+        Task<bool> DeleteTicketAsync(int id);
+
+        Task<List<Ticket>> GetTicketsByStatusAsync(string status);
+    }
+}

@@ -1,0 +1,194 @@
+@model IEnumerable<HelpDesk.Mvc.Models.Ticket>
+@{
+    ViewData["Title"] = "Support Dashboard";
+    string currentStatus = ViewBag.CurrentStatusFilter ?? "All";
+    string currentSearch = ViewBag.SearchString ?? "";
+}
+
+<div class="row g-4 mb-5">
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="metric-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="metric-label">Total Tickets</div>
+                    <div class="metric-value">@ViewBag.TotalCount</div>
+                </div>
+                <div class="metric-icon-bg icon-blue">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="metric-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="metric-label">Open Tickets</div>
+                    <div class="metric-value text-danger">@ViewBag.OpenCount</div>
+                </div>
+                <div class="metric-icon-bg icon-rose">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="metric-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="metric-label">In Progress</div>
+                    <div class="metric-value text-primary">@ViewBag.InProgressCount</div>
+                </div>
+                <div class="metric-icon-bg icon-sky">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="metric-card">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="metric-label">Closed Tickets</div>
+                    <div class="metric-value text-success">@ViewBag.ClosedCount</div>
+                </div>
+                <div class="metric-icon-bg icon-emerald">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-card">
+    <div class="p-4 border-bottom bg-white d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h4 class="fw-bold mb-1">Support Tickets Directory</h4>
+            <p class="text-muted small mb-0">Manage and monitor employee support requests in real time.</p>
+        </div>
+
+        <form method="get" asp-controller="Ticket" asp-action="Index" class="d-flex flex-wrap align-items-center gap-2">
+            <div class="input-group" style="width: 220px;">
+                <label class="input-group-text bg-light text-muted border-end-0" for="statusSelect">
+                    <i class="bi bi-funnel-fill"></i>
+                </label>
+                <select id="statusSelect" name="status" class="form-select border-start-0" onchange="this.form.submit()">
+                    <option value="All" selected="@(currentStatus == "All")">All Statuses</option>
+                    <option value="Open" selected="@(currentStatus == "Open")">Open</option>
+                    <option value="In Progress" selected="@(currentStatus == "In Progress")">In Progress</option>
+                    <option value="Closed" selected="@(currentStatus == "Closed")">Closed</option>
+                </select>
+            </div>
+
+            <div class="input-group" style="width: 260px;">
+                <input type="text" name="searchString" value="@currentSearch" class="form-control" placeholder="Search tickets..." />
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+
+            @if (currentStatus != "All" || !string.IsNullOrEmpty(currentSearch))
+            {
+                <a asp-action="Index" class="btn btn-light text-muted ms-1" title="Reset Filters">
+                    <i class="bi bi-x-lg"></i> Clear
+                </a>
+            }
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table custom-table align-middle">
+            <thead>
+                <tr>
+                    <th># ID</th>
+                    <th>Ticket Title</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Raised By</th>
+                    <th>Created Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                            <span class="fw-semibold">No tickets found matching your criteria.</span>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var ticket in Model)
+                    {
+                        string statusBadgeClass = ticket.Status?.ToLower() switch
+                        {
+                            "open" => "status-badge-open",
+                            "in progress" => "status-badge-progress",
+                            "closed" => "status-badge-closed",
+                            _ => "bg-secondary text-white"
+                        };
+
+                        string statusDotClass = ticket.Status?.ToLower() switch
+                        {
+                            "open" => "dot-open",
+                            "in progress" => "dot-progress",
+                            "closed" => "dot-closed",
+                            _ => "bg-secondary"
+                        };
+
+                        string priorityClass = ticket.Priority?.ToLower() switch
+                        {
+                            "critical" => "priority-critical",
+                            "high" => "priority-high",
+                            "medium" => "priority-medium",
+                            "low" => "priority-low",
+                            _ => "priority-low"
+                        };
+
+                        <tr>
+                            <td class="fw-bold text-secondary">#@ticket.Id</td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@ticket.Id" class="text-dark fw-bold text-decoration-none hover-primary">
+                                    @ticket.Title
+                                </a>
+                                <div class="text-muted small text-truncate" style="max-width: 320px;">
+                                    @ticket.Description
+                                </div>
+                            </td>
+                            <td>
+                                <span class="priority-pill @priorityClass">@ticket.Priority</span>
+                            </td>
+                            <td>
+                                <span class="status-badge @statusBadgeClass">
+                                    <span class="status-dot @statusDotClass"></span> @ticket.Status
+                                </span>
+                            </td>
+                            <td>
+                                <span class="fw-semibold"><i class="bi bi-person me-1 text-muted"></i>@ticket.RaisedBy</span>
+                            </td>
+                            <td class="text-muted small">
+                                @ticket.CreatedDate.ToString("MMM dd, yyyy - hh:mm tt")
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-outline-info" title="View Details">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@ticket.Id" class="btn btn-outline-primary" title="Edit Ticket">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@ticket.Id" class="btn btn-outline-danger" title="Delete Ticket">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
