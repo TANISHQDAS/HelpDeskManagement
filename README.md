@@ -173,11 +173,3 @@ dotnet run --project HelpDesk.Mvc/HelpDesk.Mvc.csproj
 ```bash
 dotnet test HelpDesk.Tests/HelpDesk.Tests.csproj
 ```
-
----
-
-## 📦 Part 4: Git Submission Details
-
-- **GitHub Repository**: [https://github.com/TANISHQDAS/HelpDeskManagement](https://github.com/TANISHQDAS/HelpDeskManagement)
-- **Branch**: `main`
-- **Solution Name**: `HelpDeskManagement.sln`
